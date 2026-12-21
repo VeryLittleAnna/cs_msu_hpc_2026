@@ -1,0 +1,20 @@
+#!/bin/bash
+#BSUB -J wave_cuda
+#BSUB -q short
+#BSUB -W 00:05
+#BSUB -n 2
+#BSUB -gpu "num=2:mode=shared:j_exclusive=yes"
+#BSUB -R "span[hosts=1]"
+#BSUB -o wave-cuda.%J.out
+#BSUB -e wave-cuda.%J.err
+
+set -e
+cd "$LS_SUBCWD"
+if ! type module >/dev/null 2>&1; then source /etc/profile.d/modules.sh; fi
+module load SpectrumMPI
+export LC_ALL=C OMPI_CC=gcc OMPI_CXX=g++ OMP_NUM_THREADS=1
+
+make -B ARCH=sm_60 HOST_COMP=mpicc wave_mpi_cuda
+
+args=(--n 11 --steps 5 --dt 0.001 --lx 1 --ly 1 --lz 1 --mode check)
+mpiexec -gpu -n 2 ./wave_mpi_cuda "${args[@]}" --overlap on

@@ -39,4 +39,3 @@ wave_mpi_cuda: mpi_cuda.cu cuda_update_region.h mpi_domain.cpp mpi_domain.h comm
 
 clean-cuda:
 	rm -f wave_mpi_cuda
-

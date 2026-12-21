@@ -1,0 +1,23 @@
+#!/bin/bash
+#BSUB -J wave_cpu
+#BSUB -q short
+#BSUB -W 00:05
+#BSUB -n 2
+#BSUB -R "span[hosts=1] affinity[core(2):cpubind=thread]"
+#BSUB -o wave-cpu.%J.out
+#BSUB -e wave-cpu.%J.err
+
+set -e
+cd "$LS_SUBCWD"
+if ! type module >/dev/null 2>&1; then source /etc/profile.d/modules.sh; fi
+module load SpectrumMPI
+export LC_ALL=C OMPI_CC=gcc OMPI_CXX=g++ OMP_DYNAMIC=FALSE
+unset GOMP_CPU_AFFINITY OMP_PLACES OMP_PROC_BIND
+
+make -B wave_serial wave_openmp wave_mpi wave_mpi_openmp
+
+args=(--n 11 --steps 5 --dt 0.001 --lx 1 --ly 1 --lz 1 --mode check)
+./wave_serial "${args[@]}"
+OMP_NUM_THREADS=2 ./wave_openmp "${args[@]}" --threads 2
+OMP_NUM_THREADS=1 mpiexec -n 2 ./wave_mpi "${args[@]}"
+OMP_NUM_THREADS=2 mpiexec -n 2 ./wave_mpi_openmp "${args[@]}" --threads 2
