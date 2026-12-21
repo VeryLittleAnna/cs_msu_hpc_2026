@@ -1,0 +1,10 @@
+
+.DS_Store
+*.o
+/build/
+/wave_serial
+/wave_openmp
+/wave_mpi
+/wave_mpi_openmp
+/wave_mpi_cuda
+/wave-rank-time.*.txt
