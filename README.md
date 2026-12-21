@@ -29,3 +29,36 @@ mpiexec -gpu -n 1 ./wave_mpi_cuda --n 128 --steps 20 --mode check --overlap on
 Последняя команда рассчитана на Полюс с выделенным GPU. MPI + CUDA использует
 один ранг на GPU. Режим `check` выводит погрешность по шагам, а `bench` измеряет
 время без расчёта диагностики.
+
+## Запуск на кластерах
+
+Команды выполняются из корня репозитория.
+
+### Полюс
+
+Малая проверка CPU и MPI+CUDA на двух GPU:
+
+    bsub < polus-run.lsf
+    bsub < polus-run-cuda.lsf
+
+Повтор серий замеров из отчёта:
+
+    bash benchmarks/cpu.sh Polus
+    bash benchmarks/polus-cuda.sh
+
+### Скворец
+
+На узле входа загрузите MPICH и соберите CPU-версии:
+
+    module load mpi/mpich/4.3.0
+    export MPICH_CXX=g++
+    make -B wave_serial wave_openmp wave_mpi wave_mpi_openmp
+    sbatch starlink-run.sbatch
+
+Повтор серии CPU-замеров из отчёта:
+
+    bash benchmarks/cpu.sh Starlink
+
+Малые задания используют N=11 и 5 шагов в режиме check. Скрипты
+в benchmarks/ запускают полные серии в режиме bench. Журналы CPU
+сохраняются в bench-cpu.*/, журналы CUDA — в bench-cuda.<ID>/.
